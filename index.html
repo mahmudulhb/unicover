@@ -1,0 +1,2974 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>UniCover | Universal Cover Page Maker</title>
+    <link rel="icon" type="image/png" href="fav.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Add Cropper.js CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+
+    <style>
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .loading-logo {
+            width: auto;
+            height: 100px;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        .loading-text {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 24px;
+            font-weight: bold;
+            color: #000000;
+            margin-bottom: 10px;
+        }
+
+        .loading-subtext {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 16px;
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #000000;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            margin: 0;
+            padding: 0;
+            background: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            box-sizing: border-box;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .header-left:hover {
+            opacity: 0.9;
+        }
+
+        .header-logo {
+            height: 50px;
+            width: auto;
+            transition: transform 0.2s ease;
+            cursor: pointer;
+        }
+
+        .header-logo:hover {
+            transform: scale(1.05);
+        }
+
+        .header-logo:active {
+            transform: scale(0.95);
+        }
+
+        .header-texts {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .header-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #000000;
+            margin: 0;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            font-style: italic;
+            color: #555;
+            margin: 0;
+        }
+
+        .header-nav {
+            margin: 0 20px;
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .nav-list {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            gap: 2px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-item {
+            flex: 1;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 10px 20px;
+            text-decoration: none;
+            color: #2c3e50;
+            font-weight: bold;
+            font-size: 14px;
+            text-align: center;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .nav-item.active .nav-link {
+            background: linear-gradient(135deg, #000000, #2c3e50);
+            color: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-item:not(.active) .nav-link:hover {
+            background: rgba(0, 0, 0, 0.05);
+            color: #000000;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-shrink: 0;
+        }
+
+        .creator {
+            margin: 0;
+            padding: 0;
+        }
+
+        .creator-link {
+            text-decoration: none;
+            color: #000000;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .creator-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Coffee Button Styles */
+        .coffee-btn {
+            background: linear-gradient(135deg, #FF813F, #FF6B35);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(255, 107, 53, 0.3);
+            white-space: nowrap;
+        }
+
+        .coffee-btn:hover {
+            background: linear-gradient(135deg, #FF6B35, #FF813F);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.4);
+        }
+
+        .coffee-btn:active {
+            transform: translateY(0);
+        }
+
+        .coffee-btn i {
+            font-size: 16px;
+        }
+
+        /* Coffee Panel Styles */
+        .coffee-panel {
+            position: absolute;
+            top: 100%;
+            right: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 25px;
+            width: 320px;
+            z-index: 1000;
+            display: none;
+            animation: slideDown 0.3s ease;
+            border: 1px solid #eaeaea;
+        }
+
+        .coffee-panel.active {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .coffee-panel::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            right: 20px;
+            width: 16px;
+            height: 16px;
+            background: white;
+            transform: rotate(45deg);
+            border-left: 1px solid #eaeaea;
+            border-top: 1px solid #eaeaea;
+        }
+
+        .coffee-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .coffee-header h3 {
+            margin: 0 0 8px 0;
+            color: #2c3e50;
+            font-size: 20px;
+        }
+
+        .coffee-header p {
+            margin: 0;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .coffee-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .payment-method {
+            text-align: center;
+        }
+
+        .payment-method h4 {
+            margin: 0 0 12px 0;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+
+        .bkash-number {
+            background: linear-gradient(135deg, #E2136E, #D30255);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bkash-number:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(226, 19, 110, 0.3);
+        }
+
+        .personal-tag {
+            display: block;
+            text-align: center;
+            margin-top: 8px;
+            color: #7f8c8d;
+            font-size: 13px;
+            font-style: italic;
+            text-decoration: none;
+            cursor: default;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            padding: 4px 0;
+        }
+
+        .qr-code {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 2px dashed #e0e0e0;
+        }
+
+        .qr-code img {
+            max-width: 180px;
+            height: auto;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+
+        .qr-code p {
+            margin: 0;
+            color: #7f8c8d;
+            font-size: 13px;
+            font-style: italic;
+        }
+
+        .coffee-footer {
+            text-align: center;
+            padding-top: 15px;
+            border-top: 1px solid #f0f0f0;
+            color: #95a5a6;
+            font-size: 13px;
+            font-style: italic;
+        }
+
+        .coffee-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #95a5a6;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .coffee-close:hover {
+            background: #f8f9fa;
+            color: #e74c3c;
+        }
+
+        /* Main Content */
+        main {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 20px;
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        #main-content {
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        /* Cover Page Maker Styles */
+        .cover-maker-container {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: stretch;
+            gap: 20px;
+        }
+
+        /* Form Container Styles */
+        .form-container {
+            background: #fff;
+            border-radius: 12px;
+            padding: 25px 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+            width: 100%;
+            max-width: 480px;
+            margin: 0;
+            text-align: left;
+            order: 1;
+            height: 11.69in;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e5e5e5;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        .form-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #000000, #333333);
+        }
+
+        .form-container h2 {
+            text-align: center;
+            color: #000000;
+            margin: 0 0 20px 0;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 24px;
+            font-weight: bold;
+            position: relative;
+            letter-spacing: -0.5px;
+        }
+
+        .form-container h2::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: #000000;
+            border-radius: 2px;
+        }
+
+        .form-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+            margin-bottom: 20px;
+        }
+
+        .form-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .form-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .form-content::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        .form-content::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        .form-group {
+            margin: 15px 0;
+            text-align: left;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin: 0 0 8px 0;
+            font-weight: bold;
+            font-size: 14px;
+            width: 100%;
+            text-align: left;
+            padding: 0;
+            box-sizing: border-box;
+            color: #2c3e50;
+            letter-spacing: 0.3px;
+            transition: color 0.3s ease;
+        }
+
+        #universityName + label::after,
+        #universityLogo + label::after,
+        #department + label::after,
+        #reportType + label::after,
+        #courseTitle + label::after,
+        #courseCode + label::after,
+        #teacherName + label::after,
+        #designation + label::after,
+        #studentName + label::after,
+        #studentID + label::after,
+        #section + label::after {
+            content: ' *';
+            color: #e74c3c;
+            opacity: 0.8;
+        }
+
+        #reportTitle + label::after,
+        #submissionDate + label::after {
+            content: '';
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            margin: 3px 0 0 0;
+            display: block;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+            font-family: 'Times New Roman', Times, serif;
+            background-color: #f8f9fa;
+            transition: all 0.3s ease;
+            color: #2c3e50;
+            line-height: 1.4;
+        }
+
+        input:hover,
+        select:hover {
+            border-color: #bdc3c7;
+            background-color: #fff;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #000000;
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        input::placeholder {
+            color: #95a5a6;
+            opacity: 1;
+            font-style: italic;
+        }
+
+        input[type="date"] {
+            padding: 9px 12px;
+            background-color: #fff;
+        }
+
+        input[type="file"] {
+            padding: 8px 12px;
+            background-color: #fff;
+            cursor: pointer;
+        }
+
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232c3e50' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px top 50%;
+            background-size: 14px;
+            padding-right: 35px;
+            cursor: pointer;
+        }
+
+        .logo-preview-container {
+            margin-top: 8px;
+            text-align: center;
+            display: none;
+        }
+
+        .logo-preview {
+            max-width: 180px;
+            max-height: 120px;
+            margin-bottom: 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 5px;
+            background: white;
+        }
+
+        /* Logo Action Buttons Container */
+        .logo-buttons-container {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .logo-crop-btn,
+        .logo-bg-remover-btn,
+        .logo-remove-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .logo-crop-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .logo-crop-btn:hover {
+            background: linear-gradient(135deg, #2980b9, #21618c);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3);
+        }
+
+        .logo-bg-remover-btn {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+        }
+
+        .logo-bg-remover-btn:hover {
+            background: linear-gradient(135deg, #8e44ad, #71368a);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(155, 89, 182, 0.3);
+        }
+
+        .logo-remove-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .logo-remove-btn:hover {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.3);
+        }
+
+        .file-input-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .custom-file-label {
+            display: block;
+            padding: 10px 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: #f8f9fa;
+            color: #95a5a6;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            font-family: 'Times New Roman', Times, serif;
+            font-style: italic;
+        }
+
+        .custom-file-label:hover {
+            border-color: #bdc3c7;
+            background-color: #fff;
+        }
+
+        input[type="file"]:focus + .custom-file-label {
+            border-color: #000000;
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        /* Hide the default "No file chosen" text */
+        input[type="file"] {
+            opacity: 0;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        input[type="file"]::-webkit-file-upload-button {
+            visibility: hidden;
+        }
+
+        input[type="file"]::before {
+            content: none;
+        }
+
+        input[type="file"]::file-selector-button {
+            display: none;
+        }
+
+        .file-info {
+            font-size: 12px;
+            color: #7f8c8d;
+            font-style: italic;
+            margin-top: 3px;
+        }
+
+        /* Background Remover Modal Styles */
+        .bg-remover-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bg-remover-modal.active {
+            display: flex;
+        }
+
+        .bg-remover-container {
+            background: #1a1a1a;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            color: #fff;
+        }
+
+        .bg-remover-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .bg-remover-header h3 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .bg-remover-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .bg-remover-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .bg-remover-body {
+            padding: 20px;
+            flex: 1;
+            overflow: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .bg-remover-canvas-container {
+            width: 100%;
+            max-height: 400px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: 2px solid #444;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #bgRemoverCanvas {
+            display: block;
+            max-width: 100%;
+            max-height: 400px;
+            background: #000;
+        }
+
+        .bg-remover-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 10px;
+            width: 100%;
+            align-items: center;
+        }
+
+        .bg-remover-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .bg-remover-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .bg-remover-btn:active {
+            transform: translateY(0);
+        }
+
+        .bg-remover-btn.remove {
+            background: #e74c3c;
+        }
+
+        .bg-remover-btn.remove:hover {
+            background: #c0392b;
+        }
+
+        .bg-remover-btn.use {
+            background: #27ae60;
+        }
+
+        .bg-remover-btn.use:hover {
+            background: #229954;
+        }
+
+        .tolerance-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+        }
+
+        .tolerance-control label {
+            color: #fff;
+            margin: 0;
+            font-weight: bold;
+        }
+
+        .tolerance-control input[type="range"] {
+            width: 200px;
+            background: #444;
+            height: 6px;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .tolerance-control span {
+            min-width: 30px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .bg-remover-footer {
+            padding: 15px 20px;
+            background: #2c3e50;
+            border-top: 1px solid #444;
+            text-align: center;
+            color: #95a5a6;
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        /* Error message styles */
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+            font-style: italic;
+        }
+        
+        .error-field {
+            border-color: #e74c3c !important;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1) !important;
+        }
+        
+        .field-with-error {
+            position: relative;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            margin-top: auto;
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 1px solid #eaeaea;
+        }
+
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, #000000, #2c3e50);
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin: 0;
+            display: block;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Times New Roman', Times, serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #2c3e50, #000000);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover::after {
+            left: 100%;
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Reset button for Cover Page */
+        .reset-btn-cover {
+            background: linear-gradient(135deg, #6c757d, #495057) !important;
+        }
+
+        .reset-btn-cover:hover {
+            background: linear-gradient(135deg, #5a6268, #343a40) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .reset-btn-cover:hover::after {
+            left: 100%;
+        }
+
+        .reset-btn-cover:active {
+            transform: translateY(0);
+        }
+
+        #department-other {
+            margin-top: 8px;
+            border-top: 2px dashed #ddd;
+            border-radius: 0 0 8px 8px;
+            border-top-left-radius: 0;
+            border-top-right-radius: 0;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Page Container Styles */
+        .page-container {
+            order: 3;
+            position: relative;
+            width: 8.27in;
+            height: 11.69in;
+            padding: 0.8in;
+            box-sizing: border-box;
+            text-align: center;
+            background-color: #fff;
+            border: 3px solid #000;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .preview-label {
+            position: absolute;
+            top: 20px;
+            right: 0;
+            background-color: #000000;
+            color: white;
+            padding: 5px 15px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            z-index: 10;
+            clip-path: polygon(100% 0, 100% 100%, 0 100%, 15% 0);
+        }
+
+        .logo-area {
+            margin: 0 auto 10px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 150px;
+        }
+
+        .university-logo {
+            max-width: 320px;
+            max-height: 180px;
+            width: auto;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            object-fit: contain;
+        }
+
+        .university-name {
+            font-family: Georgia, serif;
+            font-size: 32pt;
+            font-weight: bold;
+            margin: 5px 0 0 0;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .department {
+            font-style: italic;
+            font-size: 14pt;
+            margin: -15px 0 25px 0;
+            padding-top: 0;
+            line-height: 1;
+            display: block;
+        }
+
+        .assignment-info {
+            margin-bottom: 40px;
+        }
+
+        .assignment-title {
+            font-size: 24pt;
+            font-weight: bold;
+            margin: 0 0 20px 0;
+        }
+
+        .assignment-info p {
+            font-size: 14pt;
+            margin: 5px 0;
+        }
+
+        .section-heading {
+            font-size: 18pt;
+            font-weight: bold;
+            margin: 0 0 10px 0;
+        }
+
+        .submission-section p {
+            font-size: 14pt;
+            margin: 4px 0;
+            line-height: 1.2;
+        }
+
+        .submission-date {
+            font-style: italic;
+            font-size: 14pt;
+        }
+
+        #pReportTitle {
+            font-weight: bold;
+            font-size: 16pt;
+            margin: 8px 0 15px 0;
+            display: none;
+        }
+
+        /* Cropping Modal Styles */
+        .crop-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .crop-modal.active {
+            display: flex;
+        }
+
+        .crop-container {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .crop-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #000000, #2c3e50);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .crop-header h3 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .crop-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .crop-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .crop-body {
+            padding: 20px;
+            flex: 1;
+            overflow: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #cropImageContainer {
+            width: 100%;
+            max-height: 400px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+        }
+
+        #cropImage {
+            display: block;
+            max-width: 100%;
+            max-height: 400px;
+        }
+
+        .crop-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .crop-control-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .crop-control-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .crop-control-btn:active {
+            transform: translateY(0);
+        }
+
+        .crop-control-btn.rotate {
+            background: #9b59b6;
+        }
+
+        .crop-control-btn.rotate:hover {
+            background: #8e44ad;
+        }
+
+        .crop-control-btn.reset {
+            background: #e74c3c;
+        }
+
+        .crop-control-btn.reset:hover {
+            background: #c0392b;
+        }
+
+        .crop-control-btn.crop {
+            background: #27ae60;
+        }
+
+        .crop-control-btn.crop:hover {
+            background: #229954;
+        }
+
+        /* Ratio Controls */
+        .ratio-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 15px;
+            width: 100%;
+        }
+
+        .ratio-btn {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .ratio-btn:hover {
+            background: #7f8c8d;
+        }
+
+        .ratio-btn.active {
+            background: #3498db;
+            box-shadow: 0 2px 5px rgba(52, 152, 219, 0.3);
+        }
+
+        .ratio-btn.free {
+            background: #e67e22;
+        }
+
+        .ratio-btn.free.active {
+            background: #d35400;
+        }
+
+        .crop-footer {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #eaeaea;
+            text-align: center;
+        }
+
+        .crop-footer p {
+            margin: 0;
+            color: #7f8c8d;
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        @media (max-width: 1200px) {
+            .form-container {
+                max-width: 450px;
+                padding: 20px 25px;
+                height: 10.5in;
+            }
+            
+            .page-container {
+                width: 7.5in;
+                height: 10.5in;
+            }
+            
+            .university-logo {
+                max-width: 280px;
+                max-height: 160px;
+            }
+            
+            .logo-area {
+                min-height: 140px;
+                margin-bottom: 8px;
+            }
+            
+            .coffee-panel {
+                right: 15px;
+                width: 300px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            header {
+                flex-wrap: wrap;
+                padding-bottom: 15px;
+            }
+            
+            .header-nav {
+                order: 3;
+                width: 100%;
+                margin: 10px 0 0 0;
+            }
+            
+            .nav-list {
+                justify-content: center;
+            }
+            
+            .nav-link {
+                padding: 10px 15px;
+                font-size: 13px;
+            }
+            
+            .header-right {
+                flex-direction: row;
+                align-items: center;
+                gap: 10px;
+            }
+            
+            .coffee-btn {
+                padding: 7px 14px;
+                font-size: 13px;
+            }
+            
+            .form-container {
+                max-width: 420px;
+                padding: 18px 22px;
+                height: 9.5in;
+            }
+            
+            .form-container h2 {
+                font-size: 22px;
+            }
+            
+            .page-container {
+                width: 7in;
+                height: 9.5in;
+            }
+            
+            .university-logo {
+                max-width: 240px;
+                max-height: 140px;
+            }
+            
+            .logo-area {
+                min-height: 130px;
+                margin-bottom: 8px;
+            }
+            
+            .coffee-panel {
+                width: 280px;
+                padding: 20px;
+            }
+            
+            .coffee-panel::before {
+                right: 15px;
+            }
+            
+            .crop-container,
+            .bg-remover-container {
+                width: 95%;
+            }
+            
+            .logo-crop-btn,
+            .logo-bg-remover-btn,
+            .logo-remove-btn {
+                min-width: 110px;
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-list {
+                width: 100%;
+                justify-content: stretch;
+            }
+            
+            .nav-link {
+                padding: 12px 10px;
+                font-size: 12px;
+            }
+            
+            .header-right {
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                gap: 8px;
+            }
+            
+            .creator {
+                width: 100%;
+                text-align: right;
+                margin-bottom: 5px;
+            }
+            
+            .coffee-btn {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+            
+            .form-container {
+                width: 95%;
+                max-width: none;
+                padding: 20px;
+                margin: 15px auto;
+                order: 2;
+                border-radius: 10px;
+                height: auto;
+                min-height: auto;
+            }
+            
+            .form-content {
+                overflow-y: visible;
+                margin-bottom: 15px;
+            }
+            
+            .form-container h2 {
+                font-size: 20px;
+                margin-bottom: 18px;
+            }
+            
+            .form-group {
+                margin: 18px 0;
+            }
+            
+            input, select {
+                padding: 14px 16px;
+                font-size: 16px !important;
+                min-height: 48px;
+                border-radius: 10px;
+            }
+            
+            input[type="text"],
+            input[type="date"],
+            input[type="file"],
+            select {
+                font-size: 16px !important;
+            }
+            
+            input:active,
+            select:active {
+                transform: scale(0.98);
+            }
+            
+            select {
+                background-position: right 16px top 50%;
+                background-size: 18px;
+                padding-right: 45px;
+            }
+            
+            label {
+                font-size: 15px;
+                margin-bottom: 10px;
+            }
+            
+            .btn {
+                padding: 16px 20px;
+                font-size: 16px;
+                min-height: 56px;
+            }
+            
+            .btn-group {
+                margin-top: 20px;
+                gap: 10px;
+            }
+            
+            .page-container {
+                order: 1;
+                width: 95%;
+                height: auto;
+                aspect-ratio: 8.27 / 11.69;
+                padding: 0.6in;
+                margin: 10px auto;
+            }
+            
+            .university-logo {
+                max-width: 200px;
+                max-height: 120px;
+            }
+            
+            .logo-area {
+                min-height: 110px;
+                margin-bottom: 8px;
+            }
+            
+            .logo-preview {
+                max-width: 160px;
+                max-height: 100px;
+            }
+            
+            .logo-buttons-container {
+                flex-direction: column;
+                gap: 6px;
+            }
+            
+            .logo-crop-btn,
+            .logo-bg-remover-btn,
+            .logo-remove-btn {
+                min-width: 100%;
+                padding: 10px;
+                font-size: 14px;
+            }
+            
+            .coffee-panel {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                width: 90%;
+                max-width: 320px;
+                z-index: 1001;
+            }
+            
+            .coffee-panel::before {
+                display: none;
+            }
+            
+            .crop-container,
+            .bg-remover-container {
+                width: 98%;
+                max-height: 85vh;
+            }
+            
+            .crop-body,
+            .bg-remover-body {
+                padding: 15px;
+            }
+            
+            #cropImageContainer,
+            .bg-remover-canvas-container {
+                max-height: 300px;
+            }
+            
+            .crop-controls,
+            .ratio-controls,
+            .bg-remover-controls {
+                gap: 5px;
+            }
+            
+            .crop-control-btn,
+            .ratio-btn,
+            .bg-remover-btn {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+            
+            .tolerance-control input[type="range"] {
+                width: 150px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav-link {
+                padding: 10px 8px;
+                font-size: 11px;
+            }
+            
+            .header-title {
+                font-size: 18px;
+            }
+            
+            .header-subtitle {
+                font-size: 12px;
+            }
+            
+            .creator {
+                font-size: 12px;
+            }
+            
+            .coffee-btn {
+                padding: 6px 10px;
+                font-size: 11px;
+            }
+            
+            .coffee-btn i {
+                font-size: 14px;
+            }
+            
+            .form-container {
+                padding: 20px 15px;
+                margin: 10px;
+                width: calc(100% - 20px);
+            }
+            
+            input, select {
+                padding: 12px 14px;
+                font-size: 15px;
+                min-height: 44px;
+            }
+            
+            .btn {
+                padding: 14px 18px;
+                min-height: 50px;
+            }
+            
+            .form-group {
+                margin: 16px 0;
+            }
+            
+            .page-container {
+                padding: 0.4in;
+                border-width: 2px;
+            }
+            
+            .university-name {
+                font-size: 24pt;
+            }
+            
+            .department {
+                font-size: 12pt;
+            }
+            
+            .assignment-title {
+                font-size: 20pt;
+            }
+            
+            .assignment-info p,
+            .submission-section p,
+            .submission-date {
+                font-size: 12pt;
+            }
+            
+            .section-heading {
+                font-size: 16pt;
+            }
+            
+            .university-logo {
+                max-width: 180px;
+                max-height: 100px;
+            }
+            
+            .logo-area {
+                min-height: 90px;
+                margin-bottom: 8px;
+            }
+            
+            .logo-preview {
+                max-width: 140px;
+                max-height: 90px;
+            }
+            
+            .logo-crop-btn,
+            .logo-bg-remover-btn,
+            .logo-remove-btn {
+                font-size: 13px;
+                padding: 8px 10px;
+            }
+            
+            .coffee-panel {
+                padding: 15px;
+                width: 95%;
+            }
+            
+            .bkash-number {
+                font-size: 16px;
+                padding: 10px;
+            }
+            
+            .qr-code img {
+                max-width: 150px;
+            }
+            
+            .crop-controls,
+            .ratio-controls,
+            .bg-remover-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .crop-control-btn,
+            .ratio-btn,
+            .bg-remover-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .tolerance-control {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .tolerance-control input[type="range"] {
+                width: 100%;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            .page-container,
+            .page-container * {
+                visibility: visible;
+            }
+
+            .page-container {
+                position: absolute;
+                left: 0;
+                top: 0;
+                border: 3px solid #000;
+                box-shadow: none;
+                width: 8.27in;
+                height: 11.69in;
+                padding: 0.8in;
+            }
+
+            .preview-label {
+                display: none;
+            }
+            
+            .university-logo {
+                max-width: 320px !important;
+                max-height: 180px !important;
+            }
+            
+            .logo-area {
+                margin-bottom: 10px !important;
+            }
+            
+            .coffee-panel,
+            .coffee-btn {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <img src="j.png" alt="UniCover Logo" class="loading-logo">
+    </div>
+
+    <!-- Cropping Modal -->
+    <div class="crop-modal" id="cropModal">
+        <div class="crop-container">
+            <div class="crop-header">
+                <h3>Crop University Logo</h3>
+                <button class="crop-close" id="cropClose">&times;</button>
+            </div>
+            
+            <div class="crop-body">
+                <div id="cropImageContainer">
+                    <img id="cropImage" src="">
+                </div>
+                
+                <!-- Ratio Controls -->
+                <div class="ratio-controls">
+                    <button class="ratio-btn free active" data-ratio="NaN">Free Ratio</button>
+                    <button class="ratio-btn" data-ratio="1">Square (1:1)</button>
+                    <button class="ratio-btn" data-ratio="4/3">Standard (4:3)</button>
+                    <button class="ratio-btn" data-ratio="16/9">Widescreen (16:9)</button>
+                    <button class="ratio-btn" data-ratio="3/2">Photo (3:2)</button>
+                </div>
+                
+                <div class="crop-controls">
+                    <button class="crop-control-btn rotate" id="rotateLeft">
+                        <i class="fas fa-undo"></i> Rotate Left
+                    </button>
+                    <button class="crop-control-btn rotate" id="rotateRight">
+                        <i class="fas fa-redo"></i> Rotate Right
+                    </button>
+                    <button class="crop-control-btn reset" id="resetCrop">
+                        <i class="fas fa-sync-alt"></i> Reset
+                    </button>
+                    <button class="crop-control-btn crop" id="applyCrop">
+                        <i class="fas fa-crop-alt"></i> Apply Crop
+                    </button>
+                </div>
+            </div>
+            
+            <div class="crop-footer">
+                <p>Drag to select cropping area. Use Free Ratio for custom sizing or select a preset ratio.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Background Remover Modal -->
+    <div class="bg-remover-modal" id="bgRemoverModal">
+        <div class="bg-remover-container">
+            <div class="bg-remover-header">
+                <h3>Remove Logo Background</h3>
+                <button class="bg-remover-close" id="bgRemoverClose">&times;</button>
+            </div>
+            
+            <div class="bg-remover-body">
+                <div class="bg-remover-canvas-container">
+                    <canvas id="bgRemoverCanvas"></canvas>
+                </div>
+                
+                <div class="bg-remover-controls">
+                    <div class="tolerance-control">
+                        <label for="bgTolerance">Tolerance:</label>
+                        <input type="range" id="bgTolerance" min="10" max="180" value="50">
+                        <span id="bgTolVal">50</span>
+                    </div>
+                    
+                    <button class="bg-remover-btn remove" id="removeBackground">
+                        <i class="fas fa-magic"></i> Remove Background
+                    </button>
+                    <button class="bg-remover-btn use" id="useRemovedBg">
+                        <i class="fas fa-check"></i> Done
+                    </button>
+                </div>
+            </div>
+            
+            <div class="bg-remover-footer">
+                <p>Adjust tolerance and click "Remove Background" to make logo background transparent.</p>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="header-left" id="headerLogoContainer">
+            <img src="j.png" alt="UniCover Logo" class="header-logo">
+        </div>
+
+        <div class="header-right">
+            <button class="coffee-btn" id="coffeeBtn">
+                <i class="fas fa-mug-hot"></i>
+                <span>Buy Me a Coffee</span>
+            </button>
+            
+            <p class="creator"><span class="header-subtitle">A creation of </span><a
+                    href="https://www.facebook.com/27mhb" target="_blank" class="creator-link"><span>
+                        MHB</span></a></p>
+        </div>
+
+        <!-- Coffee Panel -->
+        <div class="coffee-panel" id="coffeePanel">
+            <button class="coffee-close" id="coffeeClose">&times;</button>
+            <div class="coffee-header">
+                <h3>Buy Me a Coffee</h3>
+                <p>Support my work with a small contribution</p>
+            </div>
+            
+            <div class="coffee-content">
+                <div class="payment-method">
+                    <h4>Send via Bkash</h4>
+                    <div class="bkash-number" id="bkashNumber">
+                        01577078101
+                    </div>
+                    <a class="personal-tag">(Personal)</a>
+                </div>
+                
+                <div class="qr-code">
+                    <h4>Scan to Pay</h4>
+                    <img src="qr.png" alt="Bkash QR Code">
+                    <p>Scan this QR code with Bkash app</p>
+                </div>
+            </div>
+            
+            <div class="coffee-footer">
+                <p>Thank you for your support! ❤️</p>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div id="main-content">
+            <!-- Cover Page Maker Section -->
+            <div id="cover-maker" class="cover-maker-container">
+                <div class="form-container">
+                    <h2>Enter Your Information</h2>
+                    
+                    <div class="form-content">
+                        <div class="form-group">
+                            <label for="universityName">University Name:</label>
+                            <input type="text" id="universityName" placeholder="Enter University name here">
+                        </div>
+
+                        <div class="form-group field-with-error">
+                            <label for="universityLogo">University Logo:</label>
+                            <div class="file-input-container">
+                                <input type="file" id="universityLogo" accept="image/*" title=" ">
+                                <span class="custom-file-label" id="fileLabel">Choose logo file</span>
+                                <span class="file-info">(JPG, PNG or GIF, max 2MB)</span>
+                            </div>
+                            <div class="error-message" id="logo-error">Please upload a university logo</div>
+                            <div class="logo-preview-container" id="logoPreviewContainer">
+                                <img id="logoPreview" class="logo-preview" src="" alt="Logo Preview">
+                                <div class="logo-buttons-container">
+                                    <button type="button" class="logo-crop-btn" id="cropLogoBtn">
+                                        <i class="fas fa-crop-alt"></i> Crop
+                                    </button>
+                                    <button type="button" class="logo-bg-remover-btn" id="removeLogoBgBtn">
+                                        <i class="fas fa-magic"></i> Remove BG
+                                    </button>
+                                    <button type="button" class="logo-remove-btn" id="removeLogoBtn">
+                                        <i class="fas fa-trash"></i> Remove
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="department">Department Name:</label>
+                            <select id="department">
+                                <option value="" selected disabled>Select Department</option>
+                                <option value="Department of Computer Science & Engineering">Computer Science & Engineering
+                                </option>
+                                <option value="Department of Electrical & Electronic Engineering">Electrical & Electronic
+                                    Engineering</option>
+                                <option value="Department of Business Administration">Business Administration</option>
+                                <option value="Department of Law">Law</option>
+                                <option value="Department of English">English</option>
+                                <option value="Department of Economics">Economics</option>
+                                <option value="Department of Civil Engineering">Civil Engineering</option>
+                                <option value="Other">Other (Enter below)</option>
+                            </select>
+                            <input type="text" id="department-other" placeholder="Enter other department (if 'Other' selected)"
+                                style="display:none; margin-top: 5px;">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reportType">Report Type (e.g., Assignment):</label>
+                            <select id="reportType">
+                                <option value="" selected disabled>Select Report Type</option>
+                                <option value="Assignment">Assignment</option>
+                                <option value="Lab Report">Lab Report</option>
+                                <option value="Project">Project</option>
+                                <option value="Term Paper">Term Paper</option>
+                                <option value="Thesis Paper">Thesis Paper</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reportTitle">Report Title (Optional):</label>
+                            <input type="text" id="reportTitle" placeholder="Enter Report title here">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="courseTitle">Course Title:</label>
+                            <input type="text" id="courseTitle" placeholder="Enter Course title here">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="courseCode">Course Code:</label>
+                            <input type="text" id="courseCode" placeholder="Enter Course code here">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="teacherName">Teacher Name:</label>
+                            <input type="text" id="teacherName" placeholder="Enter Teacher name here">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="designation">Designation:</label>
+                            <select id="designation">
+                                <option value="" selected disabled>Select Designation</option>
+                                <option value="Lecturer">Lecturer</option>
+                                <option value="Senior Lecturer">Senior Lecturer</option>
+                                <option value="Assistant Professor">Assistant Professor</option>
+                                <option value="Associate Professor">Associate Professor</option>
+                                <option value="Professor">Professor</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="studentName">Student Name:</label>
+                            <input type="text" id="studentName" placeholder="Enter Student name here">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="studentID">Student ID:</label>
+                            <input type="text" id="studentID" placeholder="Enter Student ID here">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="section">Section:</label>
+                            <input type="text" id="section" placeholder="Enter Section here">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="submissionDate">Date of Submission:</label>
+                            <input type="date" id="submissionDate">
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn" onclick="printCoverPage()" title="Shortcut: Ctrl+P">Print Cover Page</button>
+                        <button class="btn reset-btn-cover" onclick="resetForm()" title="Shortcut: Ctrl+D">Reset Form</button>
+                    </div>
+                </div>
+
+                <div class="page-container" id="coverPage">
+                    <div class="preview-label">Print Preview</div>
+                    <div class="logo-area">
+                        <img id="pUniversityLogo" src="pu.png" alt="University Logo" class="university-logo">
+                    </div>
+
+                    <h1 class="university-name" id="pUniversityName">University Name Here</h1>
+                    <p class="department" id="pDepartment">Department Name Here</p>
+
+                    <div class="assignment-info">
+                        <h2 class="assignment-title" id="pReportType">Report Type Here</h2>
+                        <p id="pReportTitle"></p>
+                        <p>Course Title: <b id="pCourseTitle">Course Title Here</b></p>
+                        <p>Course Code: <b id="pCourseCode">Course Code Here</b></p>
+                    </div>
+
+                    <div class="submission-section submitted-to">
+                        <h3 class="section-heading">Submitted to:</h3>
+                        <p><b id="pTeacherName">Teacher Name Here</b></p>
+                        <p id="pDesignation">Designation Here</p>
+                        <p id="pSubmittedDepartment">Department Name Here</p>
+                        <p id="pSubmittedUniversity">University Name Here</p>
+                    </div>
+
+                    <div class="submission-section submitted-by">
+                        <h3 class="section-heading">Submitted by:</h3>
+                        <p><b id="pStudentName">Student Name Here</b></p>
+                        <p>ID: <b id="pStudentID">Student ID Here</b></p>
+                        <p>Section: <b id="pSection">Section Here</b></p>
+                    </div>
+
+                    <p class="submission-date">Date of Submission: <b id="pDate">Date Here</b></p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Cropper.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+
+    <script>
+        // Loading screen functionality
+        window.addEventListener('load', function () {
+            setTimeout(function () {
+                const loadingScreen = document.getElementById('loading-screen');
+                loadingScreen.style.opacity = '0';
+
+                setTimeout(function () {
+                    loadingScreen.style.display = 'none';
+                }, 500);
+            }, 1500);
+        });
+
+        // Coffee Panel Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const coffeeBtn = document.getElementById('coffeeBtn');
+            const coffeePanel = document.getElementById('coffeePanel');
+            const coffeeClose = document.getElementById('coffeeClose');
+            const bkashNumber = document.getElementById('bkashNumber');
+            
+            // Toggle coffee panel
+            coffeeBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                coffeePanel.classList.toggle('active');
+            });
+            
+            // Close panel when close button is clicked
+            coffeeClose.addEventListener('click', function() {
+                coffeePanel.classList.remove('active');
+            });
+            
+            // Close panel when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!coffeePanel.contains(e.target) && !coffeeBtn.contains(e.target)) {
+                    coffeePanel.classList.remove('active');
+                }
+            });
+            
+            // Click on Bkash number copies it
+            bkashNumber.addEventListener('click', function() {
+                const text = '01577078101';
+                navigator.clipboard.writeText(text).then(function() {
+                    // Visual feedback
+                    bkashNumber.style.transform = 'scale(0.98)';
+                    setTimeout(function() {
+                        bkashNumber.style.transform = '';
+                    }, 200);
+                    
+                    // Show tooltip or notification
+                    const tooltip = document.createElement('div');
+                    tooltip.textContent = 'Copied to clipboard!';
+                    tooltip.style.position = 'fixed';
+                    tooltip.style.background = '#27ae60';
+                    tooltip.style.color = 'white';
+                    tooltip.style.padding = '8px 12px';
+                    tooltip.style.borderRadius = '4px';
+                    tooltip.style.zIndex = '10000';
+                    tooltip.style.top = '20px';
+                    tooltip.style.left = '50%';
+                    tooltip.style.transform = 'translateX(-50%)';
+                    tooltip.style.fontSize = '14px';
+                    document.body.appendChild(tooltip);
+                    
+                    setTimeout(function() {
+                        document.body.removeChild(tooltip);
+                    }, 1500);
+                });
+            });
+
+            // Make UniCover logo work as reset form button
+            const headerLogo = document.querySelector('.header-logo');
+            const headerLeft = document.querySelector('.header-left');
+            
+            if (headerLogo) {
+                // Add click event to reset form
+                const resetFormOnLogoClick = function() {
+                    resetForm();
+                    
+                    // Add visual feedback
+                    headerLogo.style.transform = 'scale(0.9)';
+                    setTimeout(() => {
+                        headerLogo.style.transform = 'scale(1)';
+                    }, 200);
+                };
+                
+                headerLogo.addEventListener('click', resetFormOnLogoClick);
+                
+                // Also make the header-left area clickable
+                if (headerLeft) {
+                    headerLeft.addEventListener('click', function(e) {
+                        if (e.target === headerLeft) {
+                            resetFormOnLogoClick();
+                        }
+                    });
+                }
+            }
+        });
+
+        // Set today's date as default for cover page
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date();
+            const formattedToday = today.toISOString().split('T')[0];
+            const dateInput = document.getElementById('submissionDate');
+            
+            if (dateInput) {
+                dateInput.value = formattedToday;
+            }
+            
+            // Load default university logo
+            const defaultLogo = new Image();
+            defaultLogo.src = 'pu.png';
+            defaultLogo.onload = function() {
+                updateCover();
+            };
+            
+            // Initialize cover page
+            updateCover();
+        });
+
+        // Cropper.js variables
+        let cropper = null;
+        let currentLogoData = null;
+        let isDefaultLogo = true;
+
+        // Background Remover variables
+        let bgRemoverCanvas = null;
+        let bgRemoverCtx = null;
+        let bgRemoverImg = new Image();
+        let bgRemoverImageData = null;
+
+        // Cropping Modal Functions
+        function openCropModal(imageSrc) {
+            const cropModal = document.getElementById('cropModal');
+            const cropImg = document.getElementById('cropImage');
+            
+            cropImg.src = imageSrc;
+            cropModal.classList.add('active');
+            
+            // Initialize cropper after image is loaded
+            cropImg.onload = function() {
+                if (cropper) {
+                    cropper.destroy();
+                }
+                
+                // Initialize with free ratio (no aspect ratio)
+                cropper = new Cropper(cropImg, {
+                    viewMode: 1,
+                    autoCropArea: 0.8,
+                    responsive: true,
+                    restore: true,
+                    guides: true,
+                    center: true,
+                    highlight: true,
+                    cropBoxMovable: true,
+                    cropBoxResizable: true,
+                    toggleDragModeOnDblclick: false,
+                    minContainerWidth: 300,
+                    minContainerHeight: 300,
+                    aspectRatio: NaN // Free ratio by default
+                });
+            };
+        }
+
+        function closeCropModal() {
+            const cropModal = document.getElementById('cropModal');
+            cropModal.classList.remove('active');
+            
+            if (cropper) {
+                cropper.destroy();
+                cropper = null;
+            }
+        }
+
+        function applyCrop() {
+            if (!cropper) return;
+            
+            // Get cropped canvas with original quality
+            const canvas = cropper.getCroppedCanvas({
+                fillColor: '#fff',
+                imageSmoothingEnabled: true,
+                imageSmoothingQuality: 'high'
+            });
+            
+            // Convert canvas to data URL with better quality
+            const croppedImageUrl = canvas.toDataURL('image/png', 0.95);
+            
+            // Update preview and cover page
+            const logoPreview = document.getElementById('logoPreview');
+            const pUniversityLogo = document.getElementById('pUniversityLogo');
+            
+            logoPreview.src = croppedImageUrl;
+            pUniversityLogo.src = croppedImageUrl;
+            
+            // Save the cropped image data
+            currentLogoData = croppedImageUrl;
+            isDefaultLogo = false;
+            
+            // Clear any error when logo is uploaded
+            removeErrorStyle('universityLogo');
+            
+            // Close modal
+            closeCropModal();
+        }
+
+        // Background Remover Functions
+        function openBgRemoverModal(imageSrc = null) {
+            const bgRemoverModal = document.getElementById('bgRemoverModal');
+            bgRemoverCanvas = document.getElementById('bgRemoverCanvas');
+            bgRemoverCtx = bgRemoverCanvas.getContext('2d');
+            
+            bgRemoverModal.classList.add('active');
+            
+            // If an image source is provided, load it
+            if (imageSrc) {
+                bgRemoverImg.src = imageSrc;
+                bgRemoverImg.onload = function() {
+                    bgRemoverCanvas.width = bgRemoverImg.width;
+                    bgRemoverCanvas.height = bgRemoverImg.height;
+                    bgRemoverCtx.drawImage(bgRemoverImg, 0, 0);
+                    bgRemoverImageData = bgRemoverCtx.getImageData(0, 0, bgRemoverCanvas.width, bgRemoverCanvas.height);
+                };
+            }
+        }
+
+        function closeBgRemoverModal() {
+            const bgRemoverModal = document.getElementById('bgRemoverModal');
+            bgRemoverModal.classList.remove('active');
+        }
+
+        function removeBackgroundFromImage() {
+            if (!bgRemoverImageData) return;
+            
+            const tolerance = +document.getElementById('bgTolerance').value;
+            const d = bgRemoverImageData.data;
+            
+            // Sample background color from 4 corners
+            const samples = [
+                [d[0], d[1], d[2]],
+                [d[(bgRemoverCanvas.width - 1) * 4], d[(bgRemoverCanvas.width - 1) * 4 + 1], d[(bgRemoverCanvas.width - 1) * 4 + 2]],
+                [d[(bgRemoverCanvas.height - 1) * bgRemoverCanvas.width * 4], d[(bgRemoverCanvas.height - 1) * bgRemoverCanvas.width * 4 + 1], d[(bgRemoverCanvas.height - 1) * bgRemoverCanvas.width * 4 + 2]],
+                [d[d.length - 4], d[d.length - 3], d[d.length - 2]]
+            ];
+
+            const bg = samples.reduce((a, b) => [
+                a[0] + b[0],
+                a[1] + b[1],
+                a[2] + b[2]
+            ], [0, 0, 0]).map(v => v / samples.length);
+
+            for (let i = 0; i < d.length; i += 4) {
+                const r = d[i], g = d[i + 1], b = d[i + 2];
+
+                const dist = Math.sqrt(
+                    (r - bg[0]) ** 2 +
+                    (g - bg[1]) ** 2 +
+                    (b - bg[2]) ** 2
+                );
+
+                if (dist < tolerance) {
+                    d[i + 3] = Math.max(0, dist / tolerance * 255);
+                }
+            }
+
+            bgRemoverCtx.putImageData(bgRemoverImageData, 0, 0);
+        }
+
+        function useBgRemovedImage() {
+            if (!bgRemoverCanvas) return;
+            
+            // Get the image data from canvas
+            const imageUrl = bgRemoverCanvas.toDataURL('image/png', 0.95);
+            
+            // Update preview and cover page
+            const logoPreview = document.getElementById('logoPreview');
+            const pUniversityLogo = document.getElementById('pUniversityLogo');
+            
+            logoPreview.src = imageUrl;
+            pUniversityLogo.src = imageUrl;
+            
+            // Save the image data
+            currentLogoData = imageUrl;
+            isDefaultLogo = false;
+            
+            // Clear any error when logo is uploaded
+            removeErrorStyle('universityLogo');
+            
+            // Close modal
+            closeBgRemoverModal();
+        }
+
+        // Handle ratio button clicks
+        function setupRatioButtons() {
+            const ratioButtons = document.querySelectorAll('.ratio-btn');
+            ratioButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remove active class from all buttons
+                    ratioButtons.forEach(btn => btn.classList.remove('active'));
+                    
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    
+                    // Set the aspect ratio
+                    const ratioValue = this.getAttribute('data-ratio');
+                    if (ratioValue === 'NaN') {
+                        // Free ratio
+                        if (cropper) {
+                            cropper.setAspectRatio(NaN);
+                        }
+                    } else {
+                        // Calculate ratio for fractions
+                        let ratio;
+                        if (ratioValue.includes('/')) {
+                            const [num, den] = ratioValue.split('/').map(Number);
+                            ratio = num / den;
+                        } else {
+                            ratio = parseFloat(ratioValue);
+                        }
+                        
+                        if (cropper) {
+                            cropper.setAspectRatio(ratio);
+                        }
+                    }
+                });
+            });
+        }
+
+        // Form Validation Function
+        function validateForm() {
+            const requiredFields = [
+                { id: 'universityName', name: 'University Name' },
+                { id: 'universityLogo', name: 'University Logo' },
+                { id: 'department', name: 'Department' },
+                { id: 'reportType', name: 'Report Type' },
+                { id: 'courseTitle', name: 'Course Title' },
+                { id: 'courseCode', name: 'Course Code' },
+                { id: 'teacherName', name: 'Teacher Name' },
+                { id: 'designation', name: 'Designation' },
+                { id: 'studentName', name: 'Student Name' },
+                { id: 'studentID', name: 'Student ID' },
+                { id: 'section', name: 'Section' },
+                { id: 'submissionDate', name: 'Submission Date' }
+            ];
+            
+            const errors = [];
+            
+            // Check each required field
+            requiredFields.forEach(field => {
+                let value = '';
+                let element = document.getElementById(field.id);
+                
+                if (field.id === 'department') {
+                    const select = document.getElementById('department');
+                    const otherInput = document.getElementById('department-other');
+                    
+                    if (select.value === 'Other') {
+                        value = otherInput.value.trim();
+                    } else {
+                        value = select.value;
+                    }
+                } else if (field.id === 'universityLogo') {
+                    // Special validation for logo
+                    const logoInput = document.getElementById('universityLogo');
+                    const logoPreview = document.getElementById('logoPreview');
+                    const pUniversityLogo = document.getElementById('pUniversityLogo');
+                    
+                    // Check if a logo has been uploaded or if custom logo is being used (not default)
+                    const hasUploadedLogo = logoInput.files && logoInput.files.length > 0;
+                    const hasLogoPreview = logoPreview.src && logoPreview.src !== window.location.href && !logoPreview.src.includes('pu.png');
+                    const hasCustomLogo = !isDefaultLogo && pUniversityLogo.src && pUniversityLogo.src !== window.location.href && !pUniversityLogo.src.includes('pu.png');
+                    
+                    // Logo is valid if: uploaded file exists OR logo preview exists OR custom logo is being used (not default)
+                    const logoIsValid = hasUploadedLogo || hasLogoPreview || hasCustomLogo;
+                    
+                    if (!logoIsValid) {
+                        errors.push(field.name);
+                        document.getElementById('logo-error').style.display = 'block';
+                        if (element) element.classList.add('error-field');
+                    } else {
+                        document.getElementById('logo-error').style.display = 'none';
+                        if (element) element.classList.remove('error-field');
+                    }
+                    return; // Skip further processing for logo
+                } else {
+                    if (element && element.type === 'date') {
+                        value = element.value;
+                    } else if (element) {
+                        value = element.value.trim();
+                    }
+                }
+                
+                if (!value && element) {
+                    errors.push(field.name);
+                    
+                    // Add error style to the field
+                    element.classList.add('error-field');
+                    
+                    // Also highlight department other input if needed
+                    if (field.id === 'department' && document.getElementById('department').value === 'Other') {
+                        document.getElementById('department-other').classList.add('error-field');
+                    }
+                } else if (element) {
+                    // Remove error styles if field is filled
+                    element.classList.remove('error-field');
+                    
+                    if (field.id === 'department' && document.getElementById('department').value === 'Other') {
+                        document.getElementById('department-other').classList.remove('error-field');
+                    }
+                }
+            });
+            
+            return errors;
+        }
+
+        // Remove error styles when user starts typing
+        function removeErrorStyle(elementId) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.classList.remove('error-field');
+            }
+            
+            // Special handling for logo
+            if (elementId === 'universityLogo') {
+                document.getElementById('logo-error').style.display = 'none';
+            }
+            
+            // Also remove error from department other if applicable
+            if (elementId === 'department') {
+                document.getElementById('department-other').classList.remove('error-field');
+            }
+        }
+
+        // Print function with validation
+        function printCoverPage() {
+            const errors = validateForm();
+            
+            if (errors.length > 0) {
+                // Show error message
+                let errorMessage = 'Please fill in the following required fields:\n\n';
+                errors.forEach((error, index) => {
+                    errorMessage += `${index + 1}. ${error}\n`;
+                });
+                
+                // Create a more user-friendly error display
+                const errorDiv = document.createElement('div');
+                errorDiv.innerHTML = `
+                    <div style="
+                        position: fixed;
+                        top: 50%;
+                        left: 50%;
+                        transform: translate(-50%, -50%);
+                        background: white;
+                        padding: 25px;
+                        border-radius: 12px;
+                        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+                        z-index: 10000;
+                        max-width: 400px;
+                        width: 90%;
+                        border-top: 4px solid #e74c3c;
+                    ">
+                        <h3 style="margin: 0 0 15px 0; color: #e74c3c;">
+                            <i class="fas fa-exclamation-circle"></i> Missing Information
+                        </h3>
+                        <p style="margin: 0 0 15px 0; color: #2c3e50;">
+                            Please fill in the following required fields:
+                        </p>
+                        <ul style="margin: 0 0 20px 0; padding-left: 20px; color: #2c3e50;">
+                            ${errors.map(error => `<li>${error}</li>`).join('')}
+                        </ul>
+                        <button onclick="this.parentElement.remove(); document.querySelector('.error-overlay').remove();" style="
+                            background: linear-gradient(135deg, #e74c3c, #c0392b);
+                            color: white;
+                            border: none;
+                            padding: 10px 20px;
+                            border-radius: 6px;
+                            cursor: pointer;
+                            font-weight: bold;
+                            width: 100%;
+                        ">
+                            OK, I'll fill them
+                        </button>
+                    </div>
+                `;
+                
+                // Add overlay
+                const overlay = document.createElement('div');
+                overlay.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0,0,0,0.5);
+                    z-index: 9999;
+                `;
+                overlay.className = 'error-overlay';
+                
+                document.body.appendChild(overlay);
+                document.body.appendChild(errorDiv.firstElementChild);
+                
+                // Remove both when clicking overlay
+                overlay.addEventListener('click', function() {
+                    document.body.removeChild(overlay);
+                    document.body.removeChild(errorDiv.firstElementChild);
+                });
+                
+                return false;
+            }
+            
+            // If validation passes, proceed to print
+            window.print();
+            return true;
+        }
+
+        // Cover Page Functions
+        function getInputValue(id, fieldName, defaultValue) {
+            const element = document.getElementById(id);
+            if (!element) return defaultValue;
+
+            if (id === "department") {
+                const selectValue = element.value;
+                const otherInput = document.getElementById("department-other");
+
+                if (selectValue === "Other") {
+                    otherInput.style.display = 'block';
+                    return otherInput.value.trim() || `${fieldName} Here`;
+                } else if (selectValue) {
+                    otherInput.style.display = 'none';
+                    return selectValue;
+                } else {
+                    return `${fieldName} Here`;
+                }
+            }
+
+            const trimmedValue = element.value.trim();
+            
+            if (trimmedValue) {
+                return trimmedValue;
+            } else {
+                return `${fieldName} Here`;
+            }
+        }
+
+        function updateCover() {
+            const universityName = getInputValue("universityName", "University Name", "University Name Here");
+            const dept = getInputValue("department", "Department Name", "Department Name Here");
+            const reportType = getInputValue("reportType", "Report Type", "Report Type Here");
+            const reportTitle = document.getElementById("reportTitle").value.trim(); // Optional, no validation
+            const courseTitle = getInputValue("courseTitle", "Course Title", "Course Title Here");
+            const courseCode = getInputValue("courseCode", "Course Code", "Course Code Here");
+            const teacherName = getInputValue("teacherName", "Teacher Name", "Teacher Name Here");
+            const designation = getInputValue("designation", "Designation", "Designation Here");
+            const studentName = getInputValue("studentName", "Student Name", "Student Name Here");
+            const studentID = getInputValue("studentID", "Student ID", "Student ID Here");
+            const section = getInputValue("section", "Section", "Section Here");
+            const dateInput = document.getElementById("submissionDate").value;
+
+            const pReportTitleElement = document.getElementById("pReportTitle");
+
+            if (reportTitle) {
+                pReportTitleElement.innerText = reportTitle;
+                pReportTitleElement.style.display = 'block';
+            } else {
+                pReportTitleElement.innerText = "";
+                pReportTitleElement.style.display = 'none';
+            }
+
+            document.getElementById("pUniversityName").innerText = universityName;
+            document.getElementById("pSubmittedUniversity").innerText = universityName;
+            document.getElementById("pDepartment").innerText = dept;
+            document.getElementById("pSubmittedDepartment").innerText = dept;
+            document.getElementById("pReportType").innerText = reportType;
+            document.getElementById("pCourseTitle").innerText = courseTitle;
+            document.getElementById("pCourseCode").innerText = courseCode;
+            document.getElementById("pTeacherName").innerText = teacherName;
+            document.getElementById("pDesignation").innerText = designation;
+            document.getElementById("pStudentName").innerText = studentName;
+            document.getElementById("pStudentID").innerText = studentID;
+            document.getElementById("pSection").innerText = section;
+
+            // Date handling
+            let formattedDate = "Date Here";
+            if (dateInput) {
+                const [year, month, day] = dateInput.split('-').map(Number);
+                const dateObj = new Date(year, month - 1, day);
+
+                formattedDate = dateObj.toLocaleDateString('en-GB', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            } else {
+                const today = new Date();
+                formattedDate = today.toLocaleDateString('en-GB', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            }
+            document.getElementById("pDate").innerText = formattedDate;
+            
+            // Clear logo error when cover is updated (user is interacting)
+            removeErrorStyle('universityLogo');
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Check file size (max 2MB)
+            if (file.size > 2 * 1024 * 1024) {
+                alert('File size must be less than 2MB');
+                event.target.value = '';
+                removeErrorStyle('universityLogo');
+                return;
+            }
+
+            // Check file type
+            if (!file.type.match('image.*')) {
+                alert('Please select an image file (JPG, PNG, GIF)');
+                event.target.value = '';
+                removeErrorStyle('universityLogo');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const logoPreview = document.getElementById('logoPreview');
+                const logoPreviewContainer = document.getElementById('logoPreviewContainer');
+                const pUniversityLogo = document.getElementById('pUniversityLogo');
+                const fileLabel = document.getElementById('fileLabel');
+                
+                // Update file label
+                fileLabel.textContent = file.name;
+                
+                // Set initial preview
+                logoPreview.src = e.target.result;
+                pUniversityLogo.src = e.target.result;
+                currentLogoData = e.target.result;
+                isDefaultLogo = false;
+                
+                // Show preview container and buttons
+                logoPreviewContainer.style.display = 'block';
+                document.querySelectorAll('.logo-crop-btn, .logo-bg-remover-btn, .logo-remove-btn').forEach(btn => {
+                    btn.style.display = 'flex';
+                });
+                
+                // Clear any error when logo is uploaded
+                removeErrorStyle('universityLogo');
+            };
+            
+            reader.readAsDataURL(file);
+        }
+
+        function resetForm() {
+            // Reset all inputs
+            document.querySelectorAll('.form-container input, .form-container select').forEach(element => {
+                if (element.tagName === 'INPUT' && element.type !== 'file' && element.type !== 'date') {
+                    element.value = "";
+                    removeErrorStyle(element.id);
+                } else if (element.tagName === 'SELECT') {
+                    element.selectedIndex = 0;
+                    removeErrorStyle(element.id);
+                } else if (element.type === 'date') {
+                    const today = new Date();
+                    const formattedToday = today.toISOString().split('T')[0];
+                    element.value = formattedToday;
+                    removeErrorStyle(element.id);
+                }
+            });
+            
+            // Reset logo
+            const logoPreviewContainer = document.getElementById('logoPreviewContainer');
+            const logoPreview = document.getElementById('logoPreview');
+            const logoInput = document.getElementById('universityLogo');
+            const fileLabel = document.getElementById('fileLabel');
+            
+            logoPreviewContainer.style.display = 'none';
+            logoPreview.src = '';
+            fileLabel.textContent = 'Choose logo file';
+            document.querySelectorAll('.logo-crop-btn, .logo-bg-remover-btn, .logo-remove-btn').forEach(btn => {
+                btn.style.display = 'none';
+            });
+            logoInput.value = '';
+            currentLogoData = null;
+            isDefaultLogo = true;
+            
+            // Reset logo error
+            removeErrorStyle('universityLogo');
+            
+            // Reset department other input
+            const deptOther = document.getElementById("department-other");
+            deptOther.style.display = 'none';
+            deptOther.value = '';
+            removeErrorStyle('department');
+            
+            // Update the preview with default logo
+            document.getElementById('pUniversityLogo').src = 'pu.png';
+            
+            updateCover();
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            // Cover page event listeners
+            const formControls = document.querySelectorAll('.form-container input, .form-container select');
+            formControls.forEach(control => {
+                if (control.type !== 'file') {
+                    control.addEventListener('input', function() {
+                        updateCover();
+                        removeErrorStyle(this.id);
+                    });
+                    control.addEventListener('change', function() {
+                        updateCover();
+                        removeErrorStyle(this.id);
+                    });
+                }
+            });
+
+            // Department other input visibility
+            document.getElementById('department').addEventListener('change', function() {
+                const otherInput = document.getElementById('department-other');
+                if (this.value === 'Other') {
+                    otherInput.style.display = 'block';
+                } else {
+                    otherInput.style.display = 'none';
+                }
+                updateCover();
+                removeErrorStyle('department');
+            });
+
+            // Department other input typing
+            document.getElementById('department-other').addEventListener('input', function() {
+                updateCover();
+                removeErrorStyle('department');
+            });
+
+            // Logo upload handler
+            document.getElementById('universityLogo').addEventListener('change', handleLogoUpload);
+
+            // Crop logo button
+            document.getElementById('cropLogoBtn').addEventListener('click', function() {
+                if (currentLogoData) {
+                    openCropModal(currentLogoData);
+                }
+            });
+
+            // Remove logo background button
+            document.getElementById('removeLogoBgBtn').addEventListener('click', function() {
+                if (currentLogoData) {
+                    openBgRemoverModal(currentLogoData);
+                }
+            });
+
+            // Remove logo button
+            document.getElementById('removeLogoBtn').addEventListener('click', function() {
+                const logoInput = document.getElementById('universityLogo');
+                const logoPreviewContainer = document.getElementById('logoPreviewContainer');
+                const pUniversityLogo = document.getElementById('pUniversityLogo');
+                const fileLabel = document.getElementById('fileLabel');
+                
+                logoInput.value = '';
+                fileLabel.textContent = 'Choose logo file';
+                logoPreviewContainer.style.display = 'none';
+                document.querySelectorAll('.logo-crop-btn, .logo-bg-remover-btn, .logo-remove-btn').forEach(btn => {
+                    btn.style.display = 'none';
+                });
+                pUniversityLogo.src = 'pu.png';
+                currentLogoData = null;
+                isDefaultLogo = true;
+                
+                // Show error if trying to print without logo
+                removeErrorStyle('universityLogo');
+            });
+
+            // Crop modal event listeners
+            document.getElementById('cropClose').addEventListener('click', closeCropModal);
+            document.getElementById('applyCrop').addEventListener('click', applyCrop);
+            document.getElementById('rotateLeft').addEventListener('click', function() {
+                if (cropper) cropper.rotate(-90);
+            });
+            document.getElementById('rotateRight').addEventListener('click', function() {
+                if (cropper) cropper.rotate(90);
+            });
+            document.getElementById('resetCrop').addEventListener('click', function() {
+                if (cropper) cropper.reset();
+            });
+
+            // Background remover modal event listeners
+            document.getElementById('bgRemoverClose').addEventListener('click', closeBgRemoverModal);
+            document.getElementById('removeBackground').addEventListener('click', removeBackgroundFromImage);
+            document.getElementById('useRemovedBg').addEventListener('click', useBgRemovedImage);
+
+            // Tolerance slider update
+            document.getElementById('bgTolerance').addEventListener('input', function() {
+                document.getElementById('bgTolVal').textContent = this.value;
+            });
+
+            // Setup ratio buttons
+            setupRatioButtons();
+
+            // Close modal when clicking outside
+            document.getElementById('cropModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeCropModal();
+                }
+            });
+
+            document.getElementById('bgRemoverModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeBgRemoverModal();
+                }
+            });
+
+            updateCover();
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey || e.metaKey) {
+                    switch (e.key.toLowerCase()) {
+                        case 'p':
+                            e.preventDefault();
+                            printCoverPage();
+                            break;
+                        case 'd':
+                            e.preventDefault();
+                            resetForm();
+                            break;
+                    }
+                }
+                
+                // Escape key closes coffee panel and modals
+                if (e.key === 'Escape') {
+                    document.getElementById('coffeePanel').classList.remove('active');
+                    closeCropModal();
+                    closeBgRemoverModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
